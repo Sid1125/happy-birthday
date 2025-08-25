@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🎉 Happy Birthday!</title>
+  <meta name="description" content="A fun, animated birthday greeting site for a friend." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Pacifico&display=swap" rel="stylesheet">
+  <!-- GSAP for smooth animations -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Confetti -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
+  <style>
+    :root{
+      --bg: #0b0f1a;
+      --text: #eaf2ff;
+      --muted: #94a3b8;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --glass: rgba(255,255,255,.06);
+      --glass-strong: rgba(255,255,255,.12);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{ box-sizing:border-box }
+    html,body{ height:100%; }
+    body{
+      margin:0; background: radial-gradient(1200px 600px at 70% -10%, #152238 0%, #0b0f1a 45%, #060912 100%);
+      color:var(--text); font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      overflow-x:hidden;
+    }
+    a{ color:inherit }
+    .container{ width:min(1100px, 92%); margin-inline:auto; }
+    /* --- Fancy cursor glow --- */
+    .cursor-glow{ position:fixed; inset:0; pointer-events:none; }
+    .cursor-dot{ position:absolute; width:500px; height:500px; border-radius:50%; filter:blur(90px); opacity:.12; background: conic-gradient(from 180deg, var(--accent), var(--accent2), #22d3ee, #a78bfa, var(--accent)); transform:translate(-50%,-50%);}
+
+    /* --- Hero --- */
+    header.hero{ position:relative; min-height:100svh; display:grid; place-items:center; text-align:center; }
+    .title{ font-size: clamp(2.2rem, 4vw + 1rem, 6rem); line-height:1.05; font-weight:800; letter-spacing:0.02em; }
+    .title .script{ font-family:Pacifico, cursive; font-weight:400; display:inline-block; background:linear-gradient(90deg, #fff, #c7d2fe, #93c5fd); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 10px 40px rgba(124,58,237,.35); }
+    .subtitle{ font-size:clamp(1rem, 1vw + .6rem, 1.3rem); color:var(--muted); margin-top:.7rem }
+    .hero .glass{ margin-top:1.4rem; display:inline-flex; gap:.8rem; align-items:center; padding:.8rem 1rem; background:linear-gradient( to bottom, rgba(255,255,255,.12), rgba(255,255,255,.06)); border:1px solid rgba(255,255,255,.15); border-radius:999px; box-shadow:var(--shadow); backdrop-filter: blur(8px); }
+    .hero .cta{ display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-top:2rem }
+    button.btn{
+      font-weight:600; letter-spacing:.02em; border:none; cursor:pointer; padding:.85rem 1.1rem; border-radius:14px; 
+      background:linear-gradient(135deg, var(--accent), #a78bfa); color:white; box-shadow: 0 10px 30px rgba(124,58,237,.35);
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    button.btn.secondary{
+      background:linear-gradient(135deg, #0ea5e9, #22d3ee);
+      box-shadow: 0 10px 30px rgba(14,165,233,.35);
+    }
+    button.btn.ghost{
+      background:transparent; border:1px solid rgba(255,255,255,.22);
+      color:var(--text); box-shadow:none;
+    }
+    button.btn:hover{ transform:translateY(-2px) scale(1.02); filter:saturate(1.15) }
+
+    /* --- Floating balloons --- */
+    .balloons{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+    .balloon{ position:absolute; width:18px; height:24px; background: radial-gradient(circle at 30% 30%, #fff8, #fff0 32%), radial-gradient(circle at 70% 70%, #fff2, #0000 60%), var(--color, #ff6b6b); border-radius: 40% 40% 50% 50% / 50% 50% 60% 60%; transform: translateY(110%); animation: floatUp linear forwards; opacity:.95; filter:saturate(1.2); }
+    .balloon:after{ content:""; position:absolute; left:50%; top:100%; transform:translateX(-50%); width:2px; height:28px; background:linear-gradient(#fff6, #fff0); }
+    @keyframes floatUp{ to{ transform: translateY(-130%);} }
+
+    /* --- Section cards --- */
+    section{ padding: min(12vh, 8rem) 0; position:relative }
+    .grid{ display:grid; grid-template-columns: repeat(12, 1fr); gap:18px; }
+    .card{ grid-column: span 12; background: linear-gradient( 180deg, var(--glass-strong), var(--glass)); border:1px solid rgba(255,255,255,.12); border-radius:22px; padding:1.2rem; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+      transition: transform .25s ease, box-shadow .25s ease; }
+    .card:hover{ transform: translateY(-3px); box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+    .card h3{ margin:0 0 .6rem; font-size:1.2rem }
+    .card p{ margin:.2rem 0; color:var(--muted) }
+    @media (min-width: 700px){
+      .card.span-4{ grid-column: span 4; }
+      .card.span-6{ grid-column: span 6; }
+    }
+
+    /* --- Neon divider --- */
+    .divider{ height:2px; background: linear-gradient(90deg, #0000, #a78bfa, #22d3ee, #0000); opacity:.6; margin:2.4rem 0; }
+
+    /* --- Gallery --- */
+    .gallery{ display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:12px }
+    .photo{ aspect-ratio:1/1; background: linear-gradient(135deg, #1f2937, #0f172a); border:1px solid rgba(255,255,255,.08); border-radius:16px; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center; }
+    .photo img{ width:100%; height:100%; object-fit:cover; display:block }
+    .photo .cap{ position:absolute; inset:auto 8px 8px; background:rgba(0,0,0,.35); font-size:.85rem; padding:.3rem .5rem; border-radius:9px }
+    .photo .placeholder{ color:var(--muted); font-size:.9rem; text-align:center; padding:1rem; }
+
+    /* --- Footer --- */
+    footer{ text-align:center; color:var(--muted); padding: 2rem 0 4rem }
+
+    /* --- Canvas layers --- */
+    canvas#stars{ position:fixed; inset:0; z-index:-2; }
+    canvas#particles{ position:fixed; inset:0; z-index:-1; }
+
+    /* --- Typewriter caret --- */
+    .caret{ display:inline-block; width:1ch; animation: blink 1s steps(1,end) infinite; }
+    @keyframes blink { 50% { opacity:0 } }
+
+    /* --- Tooltip --- */
+    .tip{ font-size:.85rem; color:#c7d2fe; opacity:.9 }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <canvas id="particles"></canvas>
+  <div class="cursor-glow"><div class="cursor-dot" id="cursor-dot"></div></div>
+
+  <header class="hero">
+    <div class="container">
+      <h1 class="title" aria-live="polite">
+        Happy Birthday,
+        <span class="script" id="friend-name">Amazing Friend</span>
+        <span class="caret">|</span>
+      </h1>
+      <p class="subtitle">Wishing you joy, cake, and adventures ahead. Scroll for surprises ↓</p>
+
+      <div class="cta">
+        <button class="btn" id="btn-fire">Launch Fireworks</button>
+        <button class="btn secondary" id="btn-balloons">Release Balloons</button>
+        <button class="btn ghost" id="btn-theme">Toggle Glow</button>
+      </div>
+
+      <div class="balloons" id="balloons"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="grid">
+        <article class="card span-6">
+          <h3>Birthday Wishes</h3>
+          <p id="open-letter">Another year around the sun means another year of your amazing energy lighting up everyone's day! Thank you for being such an incredible friend. Your kindness, your infectious laughter, and your ability to make any moment special never cease to amaze me. Here's to celebrating you today and wishing you a year filled with new adventures, dreams coming true, and countless reasons to smile. Happy Birthday! 🎉</p>
+        </article>
+        <article class="card span-6">
+          <h3>Birthday Stats</h3>
+          <p>🎈 Balloons launched: <strong id="stat-balloons">0</strong></p>
+          <p>✨ Fireworks fired: <strong id="stat-fire">0</strong></p>
+          <p>💖 Smiles created: <strong id="stat-smiles">∞</strong></p>
+        </article>
+       
+        <article class="card span-4">
+          <h3>Party Vibes</h3>
+          <p>The perfect birthday deserves the perfect soundtrack! Dance along with the celebrations and let the music carry you away.</p>
+          <p><a href="https://open.spotify.com/playlist/4jtfzr5bobbZSgXB2GEdrs" target="_blank" rel="noopener">🎵 Birthday Party Playlist</a></p>
+        </article>
+        <article class="card span-4">
+          <h3>Personalize Your Celebration</h3>
+          <p>Want to customize this page? Add your friend's name to the URL with ?name=TheirName or modify the messages in the code!</p>
+          <p class="tip">Made with love and lots of confetti ✨</p>
+        </article>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2 style="margin:0 0 .8rem">Memory Gallery</h2>
+      <p class="subtitle" style="margin-top:0">Special moments deserve to be celebrated</p>
+      <div class="gallery" id="gallery"></div>
+      <audio id="bg-music" autoplay loop>
+  <source src="music_2/birthday.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+
+<script>
+  const bg = document.getElementById("bg-music");
+  // If autoplay fails, wait for first user interaction
+  document.body.addEventListener("click", () => {
+    if (bg.paused) {
+      bg.play().catch(() => {});
+    }
+  }, { once: true });
+</script>
+
+    </section>
+  </main>
+
+  <footer>
+    Made with ❤️ by DankSid
+  </footer>
+
+  <script>
+    // =====================
+    // Config (easy tweaks)
+    // =====================
+    const CONFIG = {
+      defaultName: "Amazing Friend",
+      letter: "Another year around the sun means another year of your amazing energy lighting up everyone's day! Thank you for being such an incredible friend. Your kindness, your infectious laughter, and your ability to make any moment special never cease to amaze me. Here's to celebrating you today and wishing you a year filled with new adventures, dreams coming true, and countless reasons to smile. Happy Birthday! 🎉",
+      colors: {
+        accent: "#7c3aed",
+        accent2: "#06b6d4",
+        bg: "#0b0f1a"
+      },
+      playlistUrl: "https://open.spotify.com/playlist/4jtfzr5bobbZSgXB2GEdrs?trackId=3fDHLGL5SYrf65ysmOhyqc",
+      gallery: [
+        // Example placeholder images - replace with your own!
+        { src: "src/WhatsApp Image 2025-08-26 at 00.17.23_6946a4fc.jpg", caption: "GMeet Chotadon" },
+        { src: "src/WhatsApp Image 2025-08-26 at 00.17.23_6bfe171c.jpg", caption: "Chooha" },
+        { src: "src/WhatsApp Image 2025-08-26 at 00.17.24_acf1a4cf.jpg", caption: "Chhutanki" },
+        { src: "src/IMG-20250826-WA0006.jpg", caption: "Front Mess Bikhari" },
+        { src: "src/IMG-20250826-WA0004.jpg", caption: "Front Mess Bikhari" },
+        { src: "src/IMG-20250826-WA0007.jpg", caption: "Front Mess Bikhari" },
+        { src: "src/IMG-20250826-WA0003.jpg", caption: "Front Mess Bikhari" },
+        { src: "src/IMG-20250826-WA0005.jpg", caption: "Front Mess Bikhari" },
+      ]
+    };
+
+    // Apply config colors to CSS variables
+    for(const [k,v] of Object.entries(CONFIG.colors)){
+      document.documentElement.style.setProperty(`--${k}`, v);
+    }
+
+    // =====================
+    // Name via URL (?name=)
+    // =====================
+    const params = new URLSearchParams(location.search);
+    const friendName = params.get('name')?.trim() || CONFIG.defaultName;
+
+    const nameEl = document.getElementById('friend-name');
+    const letterEl = document.getElementById('open-letter');
+    nameEl.textContent = "";
+
+    // Typewriter effect for the name
+    function typeWriter(text, i=0){
+      if(i <= text.length){
+        nameEl.textContent = text.slice(0, i);
+        requestAnimationFrame(()=> typeWriter(text, i + 1));
+      }
+    }
+    typeWriter(friendName);
+    letterEl.textContent = CONFIG.letter;
+
+
+    // =====================
+    // Particles canvas (soft glow)
+    // =====================
+    const pCanvas = document.getElementById('particles');
+    const ptx = pCanvas.getContext('2d');
+    function resizeP(){ pCanvas.width = innerWidth; pCanvas.height = innerHeight; }
+    addEventListener('resize', resizeP); resizeP();
+
+    const parts = Array.from({length: 40}, () => ({
+      x: Math.random()*innerWidth,
+      y: Math.random()*innerHeight,
+      r: 60 + Math.random()*120,
+      vx: (Math.random()-.5)*.2,
+      vy: (Math.random()-.5)*.2,
+      hue: Math.random()
+    }));
+    function loopP(){
+      ptx.clearRect(0,0,pCanvas.width,pCanvas.height);
+      parts.forEach(p=>{
+        p.x += p.vx; p.y += p.vy; if(p.x<-100) p.x=pCanvas.width+100; if(p.x>pCanvas.width+100) p.x=-100; if(p.y<-100) p.y=pCanvas.height+100; if(p.y>pCanvas.height+100) p.y=-100;
+        const grad = ptx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+        grad.addColorStop(0, `hsla(${p.hue*360}, 100%, 60%, .05)`);
+        grad.addColorStop(1, 'hsla(0,0%,0%,0)');
+        ptx.fillStyle = grad; ptx.beginPath(); ptx.arc(p.x,p.y,p.r,0,Math.PI*2); ptx.fill();
+      });
+      requestAnimationFrame(loopP);
+    }
+    loopP();
+
+    // =====================
+    // Balloons + confetti + stats
+    // =====================
+   const balloons = document.getElementById('balloons');
+const statFire = document.getElementById('stat-fire');
+const statBalloon = document.getElementById('stat-balloons');
+
+let fireCount = 0, balloonCount = 0;
+
+// Load confetti if it's not already loaded
+if(typeof confetti === 'undefined'){
+  const script = document.createElement('script');
+  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js';
+  document.head.appendChild(script);
+}
+
+document.getElementById('btn-fire').addEventListener('click', ()=>{
+  fireCount += 1; 
+  statFire.textContent = fireCount;
+  fireShow();
+});
+
+document.getElementById('btn-balloons').addEventListener('click', ()=>{
+  balloonCount += 1; 
+  statBalloon.textContent = balloonCount;
+  releaseBalloons(30);
+});
+
+document.getElementById('btn-theme').addEventListener('click', ()=>{
+  const dot = document.getElementById('cursor-dot');
+  dot.style.opacity = dot.style.opacity === '0' ? '.12' : '0';
+});
+
+function fireShow(){
+  // Wait a bit for confetti to load if needed
+  setTimeout(() => {
+    if(typeof confetti !== 'undefined'){
+      // Real confetti
+      const bursts = 7;
+      for(let i=0;i<bursts;i++){
+        setTimeout(()=>{
+          confetti({ 
+            particleCount: 120, 
+            spread: 70, 
+            startVelocity: 55, 
+            origin: { x: Math.random(), y: Math.random() * 0.4 + 0.1 } 
+          });
+        }, i*220);
+      }
+      
+      // Starfall burst
+      for(let i=0;i<180;i++){
+        setTimeout(()=>{
+          confetti({ 
+            particleCount: 2, 
+            angle: 90, 
+            spread: 30, 
+            startVelocity: 40, 
+            origin: { x: Math.random(), y: -0.1 } 
+          });
+        }, i*12);
+      }
+    } else {
+      // CSS-based fallback fireworks
+      createCSSFireworks();
+    }
+  }, 100);
+}
+
+function createCSSFireworks(){
+  for(let i = 0; i < 10; i++){
+    setTimeout(() => {
+      const firework = document.createElement('div');
+      firework.innerHTML = '✨';
+      firework.style.cssText = `
+        position: fixed;
+        left: ${Math.random() * 100}vw;
+        top: ${Math.random() * 50 + 10}vh;
+        font-size: ${Math.random() * 30 + 20}px;
+        pointer-events: none;
+        z-index: 9999;
+        animation: fireworkBurst 2s ease-out forwards;
+      `;
+      
+      // Add keyframe animation if it doesn't exist
+      if(!document.getElementById('firework-style')){
+        const style = document.createElement('style');
+        style.id = 'firework-style';
+        style.textContent = `
+          @keyframes fireworkBurst {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.5) rotate(180deg); opacity: 0.8; }
+            100% { transform: scale(0.5) rotate(360deg); opacity: 0; }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+      
+      document.body.appendChild(firework);
+      setTimeout(() => firework.remove(), 2000);
+    }, i * 200);
+  }
+}
+
+function releaseBalloons(n=20){
+  const colors = ['#f472b6','#60a5fa','#34d399','#fbbf24','#a78bfa','#22d3ee'];
+  for(let i=0;i<n;i++){
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.left = Math.random()*100 + 'vw';
+    b.style.setProperty('--color', colors[Math.floor(Math.random()*colors.length)]);
+    b.style.animationDuration = 8 + Math.random()*8 + 's';
+    b.style.animationDelay = Math.random()*2 + 's';
+    b.style.width = 12 + Math.random()*26 + 'px';
+    b.style.height = 18 + Math.random()*28 + 'px';
+    balloons.appendChild(b);
+    setTimeout(()=> b.remove(), 17000);
+  }
+}
+
+function statSmilesPulse(){
+  const el = document.getElementById('stat-smiles');
+  if(el) {
+    el.style.transform = 'scale(1.15)';
+    el.style.transition = 'transform .2s';
+    setTimeout(()=> el.style.transform = 'scale(1)', 220);
+  }
+}
+    // =====================
+    // Gallery render
+    // =====================
+    const gallery = document.getElementById('gallery');
+    function renderGallery(){
+      gallery.innerHTML = '';
+      CONFIG.gallery.forEach(({src, caption})=>{
+        const wrap = document.createElement('div'); wrap.className = 'photo';
+        if(src) {
+          const img = document.createElement('img'); 
+          img.loading = 'lazy'; 
+          img.src = src; 
+          img.alt = caption || 'Memory photo';
+          wrap.appendChild(img);
+        } else {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'placeholder';
+          placeholder.innerHTML = `📸<br>${caption || 'Photo Placeholder'}`;
+          wrap.appendChild(placeholder);
+        }
+        if(caption){ 
+          const cap = document.createElement('div'); 
+          cap.className='cap'; 
+          cap.textContent=caption; 
+          wrap.appendChild(cap); 
+        }
+        gallery.appendChild(wrap);
+      });
+    }
+    renderGallery();
+
+    // =====================
+    // Cursor glow follow
+    // =====================
+    const dot = document.getElementById('cursor-dot');
+    let cx = innerWidth/2, cy = innerHeight/2, tx = cx, ty = cy;
+    addEventListener('pointermove', (e)=>{ tx = e.clientX; ty = e.clientY; });
+    function loopCursor(){ cx += (tx - cx)*.08; cy += (ty - cy)*.08; dot.style.left = cx + 'px'; dot.style.top = cy + 'px'; requestAnimationFrame(loopCursor) }
+    loopCursor();
+
+    // =====================
+    // Scroll animations with GSAP
+    // =====================
+    window.addEventListener('load', ()=>{
+      if(window.gsap){
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.from('.card', { opacity:0, y:30, duration:.8, stagger:.1, ease:'power2.out', scrollTrigger:{ trigger:'.card', start:'top 85%' } });
+        gsap.from('.title', { opacity:0, y:20, duration:1 });
+        gsap.from('.subtitle', { opacity:0, y:10, duration:1, delay:.2 });
+        gsap.from('.cta .btn', { opacity:0, y:15, duration:.6, stagger:.08, delay:.25 });
+      }
+    });
+  </script>
+</body>
+</html>
